@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMB Pain Points Wishlist — Eisenhower Matrix</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gray-900: #111827;
+    --gray-800: #1f2937;
+    --gray-600: #4b5563;
+    --gray-400: #9ca3af;
+    --gray-200: #e5e7eb;
+    --gray-100: #f3f4f6;
+    --gray-50:  #f9fafb;
+    --red-600:  #dc2626;
+    --red-500:  #ef4444;
+    --red-50:   #fef2f2;
+    --red-200:  #fecaca;
+    --orange-500:#f97316;
+    --blue-600: #2563eb;
+    --blue-500: #3b82f6;
+    --blue-50:  #eff6ff;
+    --blue-200: #bfdbfe;
+    --green-600:#16a34a;
+    --green-50: #f0fdf4;
+    --yellow-500:#eab308;
+    --yellow-50:#fefce8;
+    --yellow-200:#fef08a;
+    --indigo-600:#4f46e5;
+    --purple-600:#9333ea;
+    --accent: #f97316;
+  }
+
+- { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+font-family: ‘Noto Sans TC’, sans-serif;
+background: var(–gray-50);
+color: var(–gray-900);
+font-size: 13px;
+line-height: 1.6;
+}
+
+/* ── Header ── */
+.header {
+background: var(–gray-900);
+color: white;
+padding: 28px 32px 22px;
+position: relative;
+overflow: hidden;
+}
+.header::after {
+content: ‘’;
+position: absolute;
+right: -40px; top: -40px;
+width: 200px; height: 200px;
+border-radius: 50%;
+background: radial-gradient(circle, #f97316 0%, transparent 70%);
+opacity: 0.15;
+}
+.header h1 { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
+.header p  { color: var(–gray-400); font-size: 12px; margin-top: 4px; }
+
+/* ── Nav tabs ── */
+.nav {
+display: flex; gap: 8px;
+padding: 12px 32px;
+background: white;
+border-bottom: 1px solid var(–gray-200);
+position: sticky; top: 0; z-index: 100;
+box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.tab {
+padding: 7px 18px; border-radius: 8px; border: none; cursor: pointer;
+font-family: inherit; font-size: 12px; font-weight: 600;
+transition: all .15s;
+}
+.tab.active { background: var(–gray-900); color: white; }
+.tab:not(.active) { background: var(–gray-100); color: var(–gray-600); }
+.tab:not(.active):hover { background: var(–gray-200); }
+
+/* ── Filters ── */
+.filters {
+display: flex; flex-wrap: wrap; gap: 12px;
+padding: 14px 32px;
+background: white;
+border-bottom: 1px solid var(–gray-200);
+}
+.filter-group label { display: block; font-size: 10px; color: var(–gray-400); margin-bottom: 3px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+.filter-group select {
+font-family: inherit; font-size: 12px;
+border: 1px solid var(–gray-200); border-radius: 8px;
+padding: 5px 10px; background: white; color: var(–gray-800);
+cursor: pointer;
+}
+
+/* ── Section (table view) ── */
+.section { padding: 20px 32px 32px; }
+
+.legend {
+display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+padding: 10px 14px; background: white; border: 1px solid var(–gray-200);
+border-radius: 10px; margin-bottom: 16px; font-size: 11px; color: var(–gray-400);
+}
+.legend span { display: flex; align-items: center; gap: 4px; }
+
+/* ── Cards ── */
+.cards { display: grid; gap: 10px; }
+
+.card {
+background: white;
+border: 1px solid var(–gray-200);
+border-radius: 14px;
+padding: 16px;
+transition: box-shadow .15s;
+}
+.card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+
+.card-top {
+display: flex; flex-wrap: wrap; align-items: center;
+justify-content: space-between; gap: 6px; margin-bottom: 8px;
+}
+.card-tags { display: flex; align-items: center; gap: 6px; }
+.tag-id { font-family: ‘JetBrains Mono’, monospace; font-size: 10px; color: var(–gray-400); }
+.tag { font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+.tag-cat  { background: var(–gray-100); color: var(–gray-600); }
+.tag-q1   { background: var(–red-500); color: white; }
+.tag-q2   { background: var(–blue-500); color: white; }
+.tag-q3   { background: var(–yellow-500); color: white; }
+.tag-q4   { background: var(–gray-400); color: white; }
+.affected { font-size: 11px; font-weight: 700; color: var(–indigo-600); }
+
+.card h3 { font-size: 13px; font-weight: 700; color: var(–gray-900); margin-bottom: 4px; }
+.card p  { font-size: 11px; color: var(–gray-400); margin-bottom: 12px; }
+
+.metrics { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.metric {
+border-radius: 10px; padding: 8px 6px; text-align: center;
+}
+.metric.imp { background: #fef2f2; }
+.metric.fea { background: #f0fdf4; }
+.metric.bld { background: #eff6ff; }
+.metric .val { font-size: 15px; font-weight: 800; }
+.metric.imp .val { color: var(–red-600); }
+.metric.fea .val { color: var(–green-600); }
+.metric.bld .val { color: var(–blue-600); }
+.metric .lbl { font-size: 10px; color: var(–gray-400); margin-top: 2px; }
+
+.imp-9 { color: var(–red-600) !important; }
+.imp-7 { color: var(–orange-500) !important; }
+.imp-5 { color: var(–gray-400) !important; }
+
+/* ── Matrix ── */
+.matrix-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 14px;
+padding: 20px 32px 32px;
+}
+.quadrant {
+border-radius: 14px; border: 2px solid;
+padding: 16px; position: relative;
+}
+.q1 { background: var(–red-50);    border-color: var(–red-200); }
+.q2 { background: var(–blue-50);   border-color: var(–blue-200); }
+.q3 { background: var(–yellow-50); border-color: var(–yellow-200); }
+.q4 { background: var(–gray-50);   border-color: var(–gray-200); }
+
+.q-header { margin-bottom: 12px; }
+.q-header-row { display: flex; align-items: center; gap: 8px; }
+.q-badge { font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 800; color: white; }
+.q1 .q-badge { background: var(–red-500); }
+.q2 .q-badge { background: var(–blue-500); }
+.q3 .q-badge { background: var(–yellow-500); }
+.q4 .q-badge { background: var(–gray-400); }
+.q-title { font-size: 14px; font-weight: 800; color: var(–gray-900); }
+.q-sub   { font-size: 10px; color: var(–gray-400); margin-top: 2px; }
+.q-count { position: absolute; top: 14px; right: 14px; font-size: 10px; color: var(–gray-400); font-family: ‘JetBrains Mono’, monospace; }
+
+.q-items { display: flex; flex-direction: column; gap: 8px; }
+.q-item {
+background: white; border-radius: 10px;
+padding: 10px 12px; box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+.q-item-top { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; }
+.q-item-id  { font-family: ‘JetBrains Mono’, monospace; font-size: 10px; color: var(–gray-400); }
+.q-item-cat { font-size: 10px; color: var(–gray-400); }
+.q-item h4  { font-size: 12px; font-weight: 700; color: var(–gray-900); }
+.q-item-metrics { display: flex; gap: 10px; margin-top: 5px; }
+.q-item-metrics span { font-size: 10px; font-weight: 700; }
+.m-imp { color: var(–red-600); }
+.m-fea { color: var(–green-600); }
+.m-bld { color: var(–blue-600); }
+.m-pct { color: var(–gray-400); }
+
+/* ── Legend box ── */
+.legend-box {
+background: white; border: 1px solid var(–gray-200);
+border-radius: 14px; padding: 16px;
+margin: 0 32px 12px;
+}
+.legend-box h3 { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+.legend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.legend-item .leg-title { font-size: 11px; font-weight: 700; margin-bottom: 3px; }
+.legend-item p  { font-size: 11px; color: var(–gray-600); }
+.c-red    { color: var(–red-600); }
+.c-blue   { color: var(–blue-600); }
+.c-green  { color: var(–green-600); }
+.c-purple { color: var(–purple-600); }
+
+/* ── Claude Pick ── */
+.pick-box {
+background: var(–gray-900); color: white;
+border-radius: 14px; padding: 16px;
+margin: 12px 32px 32px;
+}
+.pick-box h3 { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+.pick-item { display: flex; gap: 10px; margin-bottom: 8px; font-size: 12px; align-items: flex-start; }
+.pick-num {
+background: var(–red-500); color: white;
+font-size: 10px; font-weight: 800;
+padding: 2px 7px; border-radius: 20px; flex-shrink: 0; margin-top: 2px;
+}
+.pick-item p { line-height: 1.5; }
+.pick-item strong { color: var(–accent); }
+
+/* ── Hidden/visible panels ── */
+.panel { display: none; }
+.panel.active { display: block; }
+.matrix-panel { display: none; }
+.matrix-panel.active { display: block; }
+
+/* ── Print ── */
+@media print {
+.nav, .filters { display: none !important; }
+.panel, .matrix-panel { display: block !important; }
+body { font-size: 11px; }
+.header { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.card, .q-item, .metric, .quadrant { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.tag, .pick-box, .tag-q1, .tag-q2, .tag-q3, .tag-q4 { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.card { break-inside: avoid; }
+.quadrant { break-inside: avoid; }
+}
+
+/* ── Count badge ── */
+.result-count { font-size: 11px; color: var(–gray-400); text-align: right; margin-top: 8px; }
+
+@media (max-width: 640px) {
+.matrix-grid { grid-template-columns: 1fr; }
+.legend-grid { grid-template-columns: 1fr; }
+.section, .matrix-grid, .legend-box, .pick-box { padding-left: 16px; padding-right: 16px; margin-left: 0; margin-right: 0; }
+.filters { padding: 12px 16px; }
+}
+</style>
+
+</head>
+<body>
+
+<div class="header">
+  <h1>🗂️ SMB Pain Points Wishlist</h1>
+  <p>30個中小企真實痛點 · 基於 Reddit / 行業數據整理 · Eisenhower Matrix 優先排序</p>
+</div>
+
+<div class="nav">
+  <button class="tab active" onclick="switchTab('table')">📋 詳細清單</button>
+  <button class="tab" onclick="switchTab('matrix')">🧭 Eisenhower Matrix</button>
+</div>
+
+<!-- ══════════════ TABLE PANEL ══════════════ -->
+
+<div class="panel active" id="panel-table">
+  <div class="filters">
+    <div class="filter-group">
+      <label>分類</label>
+      <select id="filterCat" onchange="renderCards()">
+        <option>全部</option>
+        <option>💰 財務 & 帳務</option>
+        <option>👥 人事 & 排班</option>
+        <option>📞 客戶管理 & CRM</option>
+        <option>📦 庫存 & 採購</option>
+        <option>⚙️ 業務流程 & 自動化</option>
+        <option>🍽️ 餐飲 & 零售特定</option>
+        <option>🏠 地產 & 物業管理</option>
+        <option>🚚 物流 & 送貨</option>
+        <option>📣 數碼存在 & 市場推廣</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Quadrant</label>
+      <select id="filterQ" onchange="renderCards()">
+        <option>全部</option>
+        <option>Q1 — 立即做</option>
+        <option>Q2 — 計劃做</option>
+        <option>Q3 — 委派/簡化</option>
+        <option>Q4 — 放後/考慮</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>排序</label>
+      <select id="sortBy" onchange="renderCards()">
+        <option value="importance">重要性</option>
+        <option value="feasibility">可行性</option>
+        <option value="buildEase">製作簡易度</option>
+        <option value="affectedPct">受影響 %</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="legend">
+      <span>⭐ 評分以 10 分為滿</span>
+      <span>|</span>
+      <span>🔴 重要性 9+ = 必做</span>
+      <span>|</span>
+      <span>📊 受影響 % = 估計中小企比例</span>
+    </div>
+    <div class="cards" id="cardContainer"></div>
+    <p class="result-count" id="resultCount"></p>
+  </div>
+</div>
+
+<!-- ══════════════ MATRIX PANEL ══════════════ -->
+
+<div class="matrix-panel" id="panel-matrix">
+  <div class="matrix-grid" id="matrixGrid"></div>
+
+  <div class="legend-box">
+    <h3>🧭 Matrix 判斷標準</h3>
+    <div class="legend-grid">
+      <div class="legend-item">
+        <p class="leg-title c-red">緊急 (Urgent) 定義</p>
+        <p>客戶每天都在痛、員工大量時間浪費在此、直接影響現金流或出錯率</p>
+      </div>
+      <div class="legend-item">
+        <p class="leg-title c-blue">高影響 (High Impact) 定義</p>
+        <p>解決後能直接提升收入、降低成本、減少人手、或大幅改善客戶體驗</p>
+      </div>
+      <div class="legend-item">
+        <p class="leg-title c-green">重要性評分</p>
+        <p>9-10: 老闆每天都在罵 · 7-8: 重要但還能撐 · 5-6: 有便更好</p>
+      </div>
+      <div class="legend-item">
+        <p class="leg-title c-purple">製作難度</p>
+        <p>超易/易: MVP 2-4週 · 中等: 1-2個月 · 偏難/難: 3個月以上</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pick-box">
+    <h3>🎯 Claude 的私心建議 — 最值得先做的 3 個</h3>
+    <div class="pick-item">
+      <span class="pick-num">#1</span>
+      <p><strong>#6 請假申請系統</strong> — 最易做、最多企業需要、最快出 MVP、直接避免勞資糾紛</p>
+    </div>
+    <div class="pick-item">
+      <span class="pick-num">#2</span>
+      <p><strong>#1 報價/Invoice 自動化</strong> — 幾乎每個中小企都需要、老闆願意付錢、C#/PHP 輕鬆做到</p>
+    </div>
+    <div class="pick-item">
+      <span class="pick-num">#3</span>
+      <p><strong>#12 預約+自動 Reminder</strong> — 美容/診所/顧問行業體量大、no-show 老闆深刻感受、ROI 即時可見</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const data = [
+  { id:1,  category:"💰 財務 & 帳務",        pain:"報價單/Invoice 全靠 Word/Excel 手動逐張做",      detail:"每張都要複製、改日期、改金額，容易出錯，無自動追蹤付款狀態",                   affectedPct:78, importance:9, feasibility:9, buildEase:8, urgency:"urgent",     impact:"high" },
+  { id:2,  category:"💰 財務 & 帳務",        pain:"收數困難：無自動催款提醒",                        detail:"逾期 Invoice 靠人手 WhatsApp 追，無系統記錄，常漏追或重複追",               affectedPct:65, importance:9, feasibility:9, buildEase:8, urgency:"urgent",     impact:"high" },
+  { id:3,  category:"💰 財務 & 帳務",        pain:"月結對帳全靠人手，常出錯",                        detail:"銀行記錄 vs 內部 Excel 對不上，要花整個週末",                               affectedPct:55, importance:8, feasibility:7, buildEase:6, urgency:"urgent",     impact:"high" },
+  { id:4,  category:"💰 財務 & 帳務",        pain:"出糧計算靠 Excel，OT/假期補水易出錯",             detail:"員工投訴出糧錯，老闆要花幾小時覆核，特別係有輪班/兼職員工",                 affectedPct:60, importance:9, feasibility:8, buildEase:7, urgency:"urgent",     impact:"high" },
+  { id:5,  category:"👥 人事 & 排班",        pain:"排班靠 WhatsApp 群組，混亂無比",                  detail:"老闆發更表，員工截圖，改班通知淹沒在訊息裡，常有人搞錯更",                  affectedPct:70, importance:9, feasibility:9, buildEase:8, urgency:"urgent",     impact:"high" },
+  { id:6,  category:"👥 人事 & 排班",        pain:"請假/補假申請靠紙本或 WhatsApp，無紀錄",          detail:"員工說批了假，老闆不記得，無書面紀錄，糾紛多",                              affectedPct:68, importance:8, feasibility:9, buildEase:9, urgency:"urgent",     impact:"high" },
+  { id:7,  category:"👥 人事 & 排班",        pain:"新員工入職無標準流程，靠口耳相傳",                detail:"每次入新人都要重新教一遍，無 checklist，試用期流失率高",                     affectedPct:55, importance:7, feasibility:8, buildEase:8, urgency:"not-urgent", impact:"high" },
+  { id:8,  category:"👥 人事 & 排班",        pain:"員工跨多地點打卡，難以核實",                      detail:"外勤員工、送貨員、地盤工人，老闆不知道他們幾點在哪裡",                       affectedPct:40, importance:7, feasibility:7, buildEase:6, urgency:"not-urgent", impact:"high" },
+  { id:9,  category:"📞 客戶管理 & CRM",     pain:"客戶資料散落 WhatsApp/紙本/老闆腦袋",             detail:"員工離職後聯絡方式全失，無人知道上次談過什麼",                              affectedPct:72, importance:9, feasibility:8, buildEase:7, urgency:"urgent",     impact:"high" },
+  { id:10, category:"📞 客戶管理 & CRM",     pain:"客戶跟進靠記憶，成交機會白白流失",                detail:"問過價之後無後續，無提醒系統，潛在客戶冷卻後才想起聯絡",                    affectedPct:65, importance:9, feasibility:8, buildEase:7, urgency:"urgent",     impact:"high" },
+  { id:11, category:"📞 客戶管理 & CRM",     pain:"客戶投訴/查詢散落多渠道，無追蹤",                 detail:"有投訴石沉大海，不同員工各自處理同一客戶訊息",                              affectedPct:58, importance:8, feasibility:8, buildEase:7, urgency:"urgent",     impact:"high" },
+  { id:12, category:"📞 客戶管理 & CRM",     pain:"預約靠電話手寫，no-show 無追蹤，無自動 reminder",detail:"美容、診所、顧問、維修服務均受影響，no-show 率達 20-30%",                  affectedPct:50, importance:8, feasibility:9, buildEase:8, urgency:"urgent",     impact:"high" },
+  { id:13, category:"📦 庫存 & 採購",        pain:"庫存靠感覺，補貨靠記憶，斷貨或過剩",              detail:"零售、餐飲、工程物料，老闆要親自去倉掂手估",                                affectedPct:60, importance:8, feasibility:8, buildEase:7, urgency:"urgent",     impact:"high" },
+  { id:14, category:"📦 庫存 & 採購",        pain:"採購訂單靠 WhatsApp 傳圖/PDF，無正式流程",         detail:"供應商確認、收貨核對、付款三步驟完全脫節，常重複落單",                       affectedPct:45, importance:7, feasibility:7, buildEase:6, urgency:"not-urgent", impact:"high" },
+  { id:15, category:"📦 庫存 & 採購",        pain:"食材/物料成本追蹤困難，不知哪個產品虧損",         detail:"餐廳老闆知道營業額，但唔知邊道菜賺錢邊道菜蝕錢",                            affectedPct:40, importance:7, feasibility:7, buildEase:6, urgency:"not-urgent", impact:"high" },
+  { id:16, category:"⚙️ 業務流程 & 自動化", pain:"工程/服務報價流程慢，出一份報價要 2-3 天",         detail:"量度→計價→出 Word→Send，全手動，失單率高",                                 affectedPct:45, importance:8, feasibility:8, buildEase:7, urgency:"urgent",     impact:"high" },
+  { id:17, category:"⚙️ 業務流程 & 自動化", pain:"表格數據要人手過錄到另一個系統",                  detail:"訂單→Excel→WhatsApp通知倉庫，每步都靠人",                                   affectedPct:70, importance:8, feasibility:8, buildEase:7, urgency:"urgent",     impact:"high" },
+  { id:18, category:"⚙️ 業務流程 & 自動化", pain:"合約/文件審批靠 Email 來回，無版本控制",           detail:"不知哪個版本最新，老闆簽了錯版，或遺漏某人 approval",                        affectedPct:40, importance:7, feasibility:7, buildEase:6, urgency:"not-urgent", impact:"high" },
+  { id:19, category:"⚙️ 業務流程 & 自動化", pain:"員工日報靠 WhatsApp 發文字，老闆難以整合",         detail:"10個員工報告散落群組，老闆要自己逐條看，無法比較",                           affectedPct:50, importance:6, feasibility:8, buildEase:8, urgency:"not-urgent", impact:"low"  },
+  { id:20, category:"🍽️ 餐飲 & 零售特定",   pain:"廚房食物浪費嚴重，無預測工具",                    detail:"靠廚師感覺估備料，週末過剩、週一又不夠，直接影響成本",                       affectedPct:55, importance:7, feasibility:7, buildEase:5, urgency:"not-urgent", impact:"high" },
+  { id:21, category:"🍽️ 餐飲 & 零售特定",   pain:"外賣平台訂單分散多平板，員工要同時睇幾個 screen",detail:"Foodpanda/Deliveroo/KeeTa 各自一個平板，漏單率高",                          affectedPct:45, importance:8, feasibility:7, buildEase:5, urgency:"urgent",     impact:"high" },
+  { id:22, category:"🍽️ 餐飲 & 零售特定",   pain:"會員積分靠紙本蓋印，無數據",                      detail:"無法知道哪些客人最有價值、回購率、生命週期價值",                             affectedPct:35, importance:6, feasibility:8, buildEase:7, urgency:"not-urgent", impact:"low"  },
+  { id:23, category:"🏠 地產 & 物業管理",    pain:"盤源管理靠 Excel/紙本，睇盤資訊四散",              detail:"Agent 各自保存自己的盤，無統一庫，客戶問有冇新盤要打幾個電話",              affectedPct:70, importance:8, feasibility:8, buildEase:6, urgency:"urgent",     impact:"high" },
+  { id:24, category:"🏠 地產 & 物業管理",    pain:"租客/業主合約到期無提醒，被動得到通知",           detail:"合約到期前沒有自動 alert，靠記憶，有合約滑落無人跟進",                       affectedPct:55, importance:7, feasibility:9, buildEase:9, urgency:"urgent",     impact:"high" },
+  { id:25, category:"🏠 地產 & 物業管理",    pain:"維修工單靠 WhatsApp 接收，無追蹤系統",             detail:"租客 report 漏水，物業 WhatsApp 師傅，完成後無人確認",                       affectedPct:45, importance:7, feasibility:8, buildEase:7, urgency:"not-urgent", impact:"high" },
+  { id:26, category:"🚚 物流 & 送貨",        pain:"司機路線靠老闆自己排，無優化",                    detail:"每天早上花 1 小時排路線，全憑經驗，地址東一個西一個",                        affectedPct:40, importance:7, feasibility:7, buildEase:5, urgency:"not-urgent", impact:"high" },
+  { id:27, category:"🚚 物流 & 送貨",        pain:"客戶查貨靠打電話，司機不接就沒資訊",              detail:"客戶問幾時到貨，office 打給司機，司機在開車接不到，客戶鬧",                 affectedPct:50, importance:7, feasibility:8, buildEase:7, urgency:"not-urgent", impact:"high" },
+  { id:28, category:"📣 數碼存在 & 市場推廣",pain:"社交媒體無人管，或靠老闆隨手發帖",                detail:"中小企知道要做但沒時間，或請了員工但沒策略，效果差",                         affectedPct:75, importance:6, feasibility:8, buildEase:7, urgency:"not-urgent", impact:"low"  },
+  { id:29, category:"📣 數碼存在 & 市場推廣",pain:"Google 評價/負評無人回覆，無系統監察",             detail:"差評出現幾個月後才被老闆發現，已影響大量潛在客戶",                           affectedPct:50, importance:7, feasibility:8, buildEase:7, urgency:"not-urgent", impact:"high" },
+  { id:30, category:"📣 數碼存在 & 市場推廣",pain:"電郵/WhatsApp blast 靠人手逐個發，無追蹤",         detail:"無法知道哪個客戶對什麼有反應，所有人收到一樣訊息",                           affectedPct:45, importance:6, feasibility:8, buildEase:7, urgency:"not-urgent", impact:"low"  },
+];
+
+const difficulties = { 9:"超易", 8:"易", 7:"中等", 6:"偏難", 5:"難" };
+
+function getQ(item) {
+  if (item.urgency === "urgent"     && item.impact === "high") return "Q1";
+  if (item.urgency === "not-urgent" && item.impact === "high") return "Q2";
+  if (item.urgency === "urgent"     && item.impact === "low")  return "Q3";
+  return "Q4";
+}
+
+function impClass(n) {
+  return n >= 9 ? "imp-9" : n >= 7 ? "imp-7" : "imp-5";
+}
+
+function qTagClass(q) {
+  return { Q1:"tag-q1", Q2:"tag-q2", Q3:"tag-q3", Q4:"tag-q4" }[q];
+}
+
+function renderCards() {
+  const cat   = document.getElementById("filterCat").value;
+  const qFilt = document.getElementById("filterQ").value;
+  const sort  = document.getElementById("sortBy").value;
+
+  let items = data.filter(d => {
+    const catOk = cat === "全部" || d.category === cat;
+    const q = getQ(d);
+    const qOk = qFilt === "全部" || qFilt.startsWith(q);
+    return catOk && qOk;
+  }).sort((a, b) => b[sort] - a[sort]);
+
+  const container = document.getElementById("cardContainer");
+  container.innerHTML = items.map(item => {
+    const q = getQ(item);
+    return `
+    <div class="card">
+      <div class="card-top">
+        <div class="card-tags">
+          <span class="tag-id">#${item.id}</span>
+          <span class="tag tag-cat">${item.category}</span>
+          <span class="tag ${qTagClass(q)}">${q}</span>
+        </div>
+        <span class="affected">${item.affectedPct}% 中小企受影響</span>
+      </div>
+      <h3>${item.pain}</h3>
+      <p>${item.detail}</p>
+      <div class="metrics">
+        <div class="metric imp">
+          <div class="val ${impClass(item.importance)}">${item.importance}/10</div>
+          <div class="lbl">重要性</div>
+        </div>
+        <div class="metric fea">
+          <div class="val">${item.feasibility}/10</div>
+          <div class="lbl">可行性</div>
+        </div>
+        <div class="metric bld">
+          <div class="val">${difficulties[item.buildEase] || item.buildEase}</div>
+          <div class="lbl">製作難度</div>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("resultCount").textContent = `顯示 ${items.length} / ${data.length} 條`;
+}
+
+function renderMatrix() {
+  const quadrants = [
+    { key:"Q1", label:"立即做",    sub:"緊急 + 高影響",    cls:"q1" },
+    { key:"Q2", label:"計劃做",    sub:"不緊急 + 高影響",  cls:"q2" },
+    { key:"Q3", label:"委派/簡化", sub:"緊急 + 低影響",    cls:"q3" },
+    { key:"Q4", label:"放後/考慮", sub:"不緊急 + 低影響",  cls:"q4" },
+  ];
+
+  const grid = document.getElementById("matrixGrid");
+  grid.innerHTML = quadrants.map(q => {
+    const items = data.filter(d => getQ(d) === q.key)
+                      .sort((a, b) => b.importance - a.importance);
+    const itemsHTML = items.map(item => `
+      <div class="q-item">
+        <div class="q-item-top">
+          <span class="q-item-id">#${item.id}</span>
+          <span class="q-item-cat">${item.category}</span>
+        </div>
+        <h4>${item.pain}</h4>
+        <div class="q-item-metrics">
+          <span class="m-imp">重要 ${item.importance}/10</span>
+          <span class="m-fea">可行 ${item.feasibility}/10</span>
+          <span class="m-bld">難度: ${difficulties[item.buildEase] || item.buildEase}</span>
+          <span class="m-pct">${item.affectedPct}%</span>
+        </div>
+      </div>`).join("");
+
+    return `
+    <div class="quadrant ${q.cls}">
+      <span class="q-count">${items.length} 個項目</span>
+      <div class="q-header">
+        <div class="q-header-row">
+          <span class="q-badge">${q.key}</span>
+          <span class="q-title">${q.label}</span>
+        </div>
+        <p class="q-sub">${q.sub}</p>
+      </div>
+      <div class="q-items">${itemsHTML}</div>
+    </div>`;
+  }).join("");
+}
+
+function switchTab(tab) {
+  document.querySelectorAll(".tab").forEach((t, i) => {
+    t.classList.toggle("active", (i === 0 && tab === "table") || (i === 1 && tab === "matrix"));
+  });
+  document.getElementById("panel-table").classList.toggle("active", tab === "table");
+  document.getElementById("panel-matrix").classList.toggle("active", tab === "matrix");
+}
+
+// Init
+renderCards();
+renderMatrix();
+</script>
+
+</body>
+</html>
